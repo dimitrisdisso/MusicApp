@@ -192,6 +192,8 @@ export interface BuildCtx {
   voiceCentre: number;
   voiceLow?: number;
   voiceHigh?: number;
+  /** Interval sizes (semitones) the learner chose to practise in ear training. */
+  intervals?: number[];
 }
 
 export interface ExerciseDef {

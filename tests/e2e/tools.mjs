@@ -40,6 +40,12 @@ await page.evaluate(() => globalThis.__etude_mic?.pluck(110, 0.9997));
 const ok = await waitFor(async () => /A/.test(await txt('tuner-note').catch(() => '')));
 check('tuner reads A from a 110 Hz virtual mic', !!ok, ok ? await txt('tuner-note') : '');
 
+// sampled instruments: every bank decoded from the bundled mp3 files in a real browser
+await open('/tools/piano');
+await T('key-60').click().catch(() => {});
+const loaded = await waitFor(async () => page.evaluate(() => globalThis.__etude?.samplesLoaded), 20000);
+check('all six sample banks decode in the browser', Array.isArray(loaded) && loaded.every((n) => n >= 10), JSON.stringify(loaded));
+
 // metronome starts / tap tempo
 await open('/tools/metronome');
 await T('metro-toggle').click(); await sleep(1200);

@@ -53,6 +53,8 @@ export interface Settings {
   micOffsetMs: number;
   a4: number;
   welcomed: boolean;
+  /** Semitone sizes (1–12) included in ear-training interval exercises. */
+  intervals?: number[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {

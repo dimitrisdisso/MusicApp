@@ -7,6 +7,13 @@ import type { AudioEvent } from '@/audio/types';
 const DEG_LABEL = ['1', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7'];
 const MAJOR_DEG_SEMIS = [0, 2, 4, 5, 7, 9, 11];
 
+/** The level's interval set, narrowed to what the learner chose (never fewer than two). */
+export function chosenIntervals(levelSet: typeof INTERVALS, chosen?: number[]): typeof INTERVALS {
+  if (!chosen || chosen.length < 2) return levelSet;
+  const both = levelSet.filter((i) => chosen.includes(i.semis));
+  return both.length >= 2 ? both : INTERVALS.filter((i) => chosen.includes(i.semis));
+}
+
 function intervalQuestions(r: any, set: typeof INTERVALS, mode: 'asc' | 'mixed' | 'all', n = 10): QuizQuestion[] {
   const names = set.map((i) => i.name);
   return Array.from({ length: n }, () => {
@@ -66,11 +73,11 @@ const PROG_BANK: Record<1 | 2 | 3, { name: string; nums: string[]; minor?: boole
 export const EAR: ExerciseDef[] = [
   ...family('ea-int', 'ear', 'intervals', { instructions: ['Listen to the two notes.', 'Choose the interval you heard.', 'Replay as often as you like — replays are free.'], minutes: 4 }, [
     { level: 1, title: 'Intervals: The Core Five', summary: 'Ascending 2nds, 3rds, 4ths, 5ths and octaves.',
-      build: (r) => ({ type: 'quiz', questions: intervalQuestions(r, INTERVALS.filter((i) => [2, 4, 5, 7, 12].includes(i.semis)), 'asc') }) },
+      build: (r, _s, ctx) => ({ type: 'quiz', questions: intervalQuestions(r, chosenIntervals(INTERVALS.filter((i) => [2, 4, 5, 7, 12].includes(i.semis)), ctx.intervals), 'asc') }) },
     { level: 2, title: 'Intervals Up & Down', summary: 'Eleven intervals, ascending and descending.',
-      build: (r) => ({ type: 'quiz', questions: intervalQuestions(r, INTERVALS.filter((i) => i.semis > 0 && i.semis !== 6), 'mixed') }) },
+      build: (r, _s, ctx) => ({ type: 'quiz', questions: intervalQuestions(r, chosenIntervals(INTERVALS.filter((i) => i.semis > 0 && i.semis !== 6), ctx.intervals), 'mixed') }) },
     { level: 3, title: 'Intervals: Everything', summary: 'All intervals incl. tritone, harmonic and melodic.',
-      build: (r) => ({ type: 'quiz', questions: intervalQuestions(r, INTERVALS.filter((i) => i.semis > 0), 'all', 12) }) },
+      build: (r, _s, ctx) => ({ type: 'quiz', questions: intervalQuestions(r, chosenIntervals(INTERVALS.filter((i) => i.semis > 0), ctx.intervals), 'all', 12) }) },
   ]),
 
   ...family('ea-chord', 'ear', 'chords', { instructions: ['A chord plays: first spread, then together.', 'Name its quality.'], minutes: 4 }, [

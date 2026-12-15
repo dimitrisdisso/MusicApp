@@ -72,6 +72,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     buildCtx: {
       voiceCentre: settings.voiceLow !== undefined && settings.voiceHigh !== undefined ? Math.round((settings.voiceLow + settings.voiceHigh) / 2) : 60,
       voiceLow: settings.voiceLow, voiceHigh: settings.voiceHigh,
+      intervals: settings.intervals,
     },
     refresh: () => load(false),
     updateSettings: async (patch) => {

@@ -6,7 +6,7 @@ import { Glyph } from '@/ui/Glyph';
 import { C, DISC_COLOR, R } from '@/ui/theme';
 import { useApp } from '@/state/app';
 import { DISCIPLINES, DISCIPLINE_INFO } from '@/exercises/types';
-import { midiName } from '@/music/theory';
+import { midiName, INTERVALS } from '@/music/theory';
 
 const PRI = ['Off', 'Light', 'Normal', 'Focus'];
 const MINUTES = [10, 15, 20, 30, 45, 60];
@@ -68,6 +68,22 @@ export default function Settings() {
         <Hair />
       </Section>
 
+      <Section title="Ear training intervals">
+        <Txt v="small" style={{ marginBottom: 10 }}>Choose which intervals the interval exercises use. At least two must stay on.</Txt>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {INTERVALS.filter((i) => i.semis > 0).map((i) => {
+            const on = (s.intervals ?? INTERVALS.filter((x) => x.semis > 0).map((x) => x.semis)).includes(i.semis);
+            const cur = s.intervals ?? INTERVALS.filter((x) => x.semis > 0).map((x) => x.semis);
+            return <Chip key={i.semis} label={`${i.name}`} color={C.text} filled={on} testID={`iv-${i.semis}`}
+              onPress={() => { const next = on ? cur.filter((x) => x !== i.semis) : [...cur, i.semis]; if (next.length >= 2) app.updateSettings({ intervals: next }); }} />;
+          })}
+        </View>
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+          <Btn label="All" kind="secondary" style={{ flex: 1 }} testID="iv-all" onPress={() => app.updateSettings({ intervals: INTERVALS.filter((x) => x.semis > 0).map((x) => x.semis) })} />
+          <Btn label="Thirds, 4th, 5th" kind="secondary" style={{ flex: 1 }} testID="iv-basic" onPress={() => app.updateSettings({ intervals: [3, 4, 5, 7] })} />
+        </View>
+      </Section>
+
       <Section title="Environment">
         <Pressable onPress={() => app.updateSettings({ quietMode: !s.quietMode })} testID="quiet" accessibilityRole="switch" accessibilityState={{ checked: s.quietMode }} accessibilityLabel="Quiet mode">
           <Hair />
@@ -98,7 +114,7 @@ export default function Settings() {
         {note ? <Txt v="small" color={C.good} style={{ marginTop: 10 }}>{note}</Txt> : null}
       </Section>
       <Section title="Credits">
-        <Txt v="body">Piano and nylon-guitar sounds: FluidR3_GM soundfont by Frank Wen, converted to samples by the midi-js-soundfonts project (Benjamin Gleitzman). Licensed under Creative Commons Attribution 3.0 (creativecommons.org/licenses/by/3.0/). Samples were trimmed to selected notes. Fonts: Inter, Instrument Serif and JetBrains Mono (SIL Open Font License 1.1). Built with Expo, React Native and react-native-audio-api (MIT).</Txt>
+        <Txt v="body">Piano, nylon guitar, bass, organ, strings and choir sounds: FluidR3_GM soundfont by Frank Wen, converted to samples by the midi-js-soundfonts project (Benjamin Gleitzman). Licensed under Creative Commons Attribution 3.0 (creativecommons.org/licenses/by/3.0/). Samples were trimmed to selected notes. Fonts: Inter, Instrument Serif and JetBrains Mono (SIL Open Font License 1.1). Built with Expo, React Native and react-native-audio-api (MIT).</Txt>
       </Section>
       <Txt v="label" style={{ marginTop: 30, textAlign: 'center' }}>Etude 0.1.0 · foundation build</Txt>
     </Screen>

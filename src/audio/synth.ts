@@ -1,6 +1,6 @@
 import type { AudioEvent } from './types';
 import { midiToFreq } from '@/music/theory';
-import { nearestSample } from './samples';
+import { nearestSample, type Kind } from './samples';
 
 /**
  * Subtractive/additive synth + drum kit written against the Web Audio API surface that both
@@ -65,20 +65,30 @@ export function scheduleEvents(ctx: any, dest: any, events: AudioEvent[], when: 
   };
 
   /** Play a recorded note with a short release at the end of its duration. */
-  const sampled = (kind: 'piano' | 'guitar', ev: AudioEvent, at: number, peak: number, g: any): boolean => {
-    const s = nearestSample(ctx, kind, ev.midi ?? 60);
+  type Look = { gain: number; rel: number; sustained?: boolean };
+  const LOOK: Record<Kind, Look> = {
+    piano: { gain: 0.7, rel: 0.35 }, guitar: { gain: 0.7, rel: 0.18 }, bass: { gain: 0.9, rel: 0.12 },
+    organ: { gain: 0.5, rel: 0.1, sustained: true }, strings: { gain: 0.5, rel: 0.2, sustained: true }, choir: { gain: 0.6, rel: 0.15, sustained: true },
+  };
+  const sampled = (kind: Kind, ev: AudioEvent, at: number, peak: number, g: any): boolean => {
+    const midi = ev.midi ?? 60;
+    const s = nearestSample(ctx, kind, midi);
     if (!s) return false;
+    const L = LOOK[kind];
     const src = ctx.createBufferSource();
     src.buffer = s.buf;
-    src.playbackRate.value = s.rate;
-    const hold = Math.max(0.12, ev.dur);
-    const rel = kind === 'piano' ? 0.35 : 0.18;
-    g.gain.setValueAtTime(peak * 0.7, at);
-    g.gain.setValueAtTime(peak * 0.7, at + hold);
-    g.gain.linearRampToValueAtTime(0.0001, at + hold + rel);
+    src.playbackRate.setValueAtTime(s.rate, at);
+    // glide: bend the sample's pitch from the start note to the end note
+    if (ev.toMidi !== undefined) src.playbackRate.exponentialRampToValueAtTime(Math.pow(2, (ev.toMidi - s.midi) / 12), at + ev.dur);
+    const hold = Math.max(0.12, L.sustained ? Math.min(ev.dur, 2.9) : ev.dur);
+    const a = L.sustained ? 0.03 : 0.003;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(peak * L.gain, at + a);
+    g.gain.setValueAtTime(peak * L.gain, at + hold);
+    g.gain.linearRampToValueAtTime(0.0001, at + hold + L.rel);
     src.connect(g);
     src.start(at);
-    src.stop(at + hold + rel + 0.02);
+    src.stop(at + hold + L.rel + 0.02);
     reg(src);
     return true;
   };
@@ -167,6 +177,7 @@ export function scheduleEvents(ctx: any, dest: any, events: AudioEvent[], when: 
         break;
       }
       case 'bass': {
+        if (sampled('bass', ev, at, peak, g)) break;
         const f0 = midiToFreq(ev.midi ?? 36);
         const lp = ctx.createBiquadFilter();
         lp.type = 'lowpass';
@@ -206,6 +217,7 @@ export function scheduleEvents(ctx: any, dest: any, events: AudioEvent[], when: 
       }
       case 'pad':
       case 'organ': {
+        if (sampled(ev.voice === 'pad' ? 'strings' : 'organ', ev, at, peak, g)) break;
         const f0 = midiToFreq(ev.midi ?? 60);
         const lp = ctx.createBiquadFilter();
         lp.type = 'lowpass';
@@ -221,7 +233,8 @@ export function scheduleEvents(ctx: any, dest: any, events: AudioEvent[], when: 
         break;
       }
       default: {
-        // tone / soft / glide: sine + quiet triangle one octave up
+        if (sampled(ev.voice === 'glide' ? 'choir' : 'piano', ev, at, peak, g)) break;
+        // fallback if samples are unavailable: tone / soft / glide: sine + quiet triangle one octave up
         const o1 = ctx.createOscillator();
         const o2 = ctx.createOscillator();
         o1.type = 'sine';
