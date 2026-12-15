@@ -43,7 +43,7 @@ export function assessWindow(frames: Frame[], o: AssessOptions = {}): Assessment
     reliable: reason === 'ok', reason, message: MESSAGES[reason], voicedRatio: 0, activeRatio: 0, meanConf: 0, octaveJumps: 0, ...extra,
   });
   if (frames.length < minFrames) return mk('short');
-  const active = frames.filter((f) => f.rms > (o.quietRms ?? 0.006));
+  const active = frames.filter((f) => f.rms > (o.quietRms ?? 0.0025));
   const activeRatio = active.length / frames.length;
   if (activeRatio < (o.minActive ?? 0.35)) {
     const peak = Math.max(...frames.map((f) => f.rms));

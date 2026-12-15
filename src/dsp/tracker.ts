@@ -43,7 +43,7 @@ export class PitchTracker {
       this.pending = [];
       if (this.misses <= hold && this.last && this.last.state === 'locked') return { ...this.last, level: f.rms, conf: this.last.conf * 0.8 };
       this.hist = []; this.conf = [];
-      const state: TrackState = f.rms > 0.006 ? 'unclear' : 'silent';
+      const state: TrackState = f.rms > 0.0025 ? 'unclear' : 'silent';
       this.last = { state, midi: null, freq: null, note: null, nearest: null, cents: null, conf: 0, level: f.rms, wobble: 0 };
       return this.last;
     }

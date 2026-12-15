@@ -8,6 +8,7 @@ import { BaseEngine } from './baseEngine';
 import { scheduleEvents } from './synth';
 import { testing } from './testHooks';
 import { startVirtualMic } from './virtualMic';
+import { Asset } from 'expo-asset';
 
 class WebEngine extends BaseEngine {
   protected createContext() {
@@ -15,6 +16,11 @@ class WebEngine extends BaseEngine {
     return new AC({ latencyHint: 'interactive' });
   }
   protected configureSession() {}
+  protected async decodeAsset(asset: number, _sampleRate: number) {
+    const uri = Asset.fromModule(asset).uri;
+    const data = await (await fetch(uri)).arrayBuffer();
+    return this.ensure().decodeAudioData(data);
+  }
 
   async micPermission(): Promise<MicStatus> {
     if (testing() && !(globalThis as any).__ETUDE_REAL_MIC__) return 'granted';

@@ -62,7 +62,7 @@ export class MicPipeline {
   private chromaPos = 0;
   private chromaFilled = 0;
   private chromaScratch: Float32Array;
-  private noise = 0.004;
+  private noise = 0.001;
   /** Raw PCM tap (e.g. for the recorder). Called with every chunk as received. */
   onRaw?: (chunk: Float32Array, sr: number) => void;
   onFrame?: (f: Frame) => void;
@@ -81,7 +81,7 @@ export class MicPipeline {
   reset() {
     this.pos = 0; this.filled = 0; this.sinceHop = 0; this.total = 0;
     this.chromaPos = 0; this.chromaFilled = 0;
-    this.noise = 0.004;
+    this.noise = 0.001;
     this.onset.reset();
   }
 
@@ -121,8 +121,8 @@ export class MicPipeline {
     const level = rms(this.scratch);
     // adaptive noise floor: falls instantly, rises very slowly (so sustained notes never become "noise")
     this.noise = level < this.noise ? level : Math.min(level, this.noise * 1.003 + 1e-6);
-    const base = this.opts.gate ?? 0.008;
-    const gate = Math.min(0.04, Math.max(base, this.noise * 2.5));
+    const base = this.opts.gate ?? 0.003;
+    const gate = Math.min(0.02, Math.max(base, this.noise * 1.6));
     const minClarity = this.opts.minClarity ?? 0.85;
     let freq: number | null = null;
     let clarity = 0;

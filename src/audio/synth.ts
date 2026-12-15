@@ -1,5 +1,6 @@
 import type { AudioEvent } from './types';
 import { midiToFreq } from '@/music/theory';
+import { nearestSample } from './samples';
 
 /**
  * Subtractive/additive synth + drum kit written against the Web Audio API surface that both
@@ -63,6 +64,25 @@ export function scheduleEvents(ctx: any, dest: any, events: AudioEvent[], when: 
     g.gain.exponentialRampToValueAtTime(Math.max(0.0001, decayTo), end);
   };
 
+  /** Play a recorded note with a short release at the end of its duration. */
+  const sampled = (kind: 'piano' | 'guitar', ev: AudioEvent, at: number, peak: number, g: any): boolean => {
+    const s = nearestSample(ctx, kind, ev.midi ?? 60);
+    if (!s) return false;
+    const src = ctx.createBufferSource();
+    src.buffer = s.buf;
+    src.playbackRate.value = s.rate;
+    const hold = Math.max(0.12, ev.dur);
+    const rel = kind === 'piano' ? 0.35 : 0.18;
+    g.gain.setValueAtTime(peak * 0.7, at);
+    g.gain.setValueAtTime(peak * 0.7, at + hold);
+    g.gain.linearRampToValueAtTime(0.0001, at + hold + rel);
+    src.connect(g);
+    src.start(at);
+    src.stop(at + hold + rel + 0.02);
+    reg(src);
+    return true;
+  };
+
   for (const ev of events) {
     const at = when + ev.t;
     const g = ctx.createGain();
@@ -82,6 +102,7 @@ export function scheduleEvents(ctx: any, dest: any, events: AudioEvent[], when: 
         break;
       }
       case 'pluck': {
+        if (sampled('guitar', ev, at, peak, g)) break;
         const o = ctx.createOscillator();
         o.type = 'sawtooth';
         o.frequency.value = midiToFreq(ev.midi ?? 60);
@@ -163,6 +184,7 @@ export function scheduleEvents(ctx: any, dest: any, events: AudioEvent[], when: 
         break;
       }
       case 'piano': {
+        if (sampled('piano', ev, at, peak, g)) break;
         // additive: fundamental + decaying partials, brightness fades with time and register
         const f0 = midiToFreq(ev.midi ?? 60);
         const decay = Math.max(0.9, Math.min(3.2, 3.6 - (ev.midi ?? 60) / 28 + ev.dur * 0.3));

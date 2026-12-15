@@ -1,6 +1,7 @@
 import type { AudioEvent, Engine, Latency, MicHandle, MicStatus, PcmHandle, PlayHandle } from './types';
 import type { MicPipeline } from '@/dsp/pipeline';
 import { scheduleEvents } from './synth';
+import { loadBanks } from './samples';
 
 /**
  * Everything that is identical between native (react-native-audio-api) and the browser:
@@ -14,6 +15,8 @@ export abstract class BaseEngine implements Engine {
 
   protected abstract createContext(): any;
   protected abstract configureSession(): void | Promise<void>;
+  /** Decode a bundled audio asset (require()d module) to an AudioBuffer. */
+  protected abstract decodeAsset(asset: number, sampleRate: number): Promise<any>;
   abstract micPermission(): Promise<MicStatus>;
   abstract startMic(pipeline: MicPipeline): Promise<MicHandle>;
 
@@ -31,6 +34,7 @@ export abstract class BaseEngine implements Engine {
     await this.configureSession();
     const c = this.ensure();
     if (c.state !== 'running') await c.resume();
+    await loadBanks(c, (a, sr) => this.decodeAsset(a, sr));
   }
 
   clock() { return this.ensure().currentTime as number; }

@@ -69,6 +69,17 @@ describe('pitch accuracy on physical signals', () => {
     }
   });
 
+  test('a quiet voice (phone mic, normal speaking distance) is still detected accurately', () => {
+    for (const amp of [0.02, 0.01, 0.007]) {
+      const sig = S.voice(S.hz(57), 2, { amp });
+      let sum = 0; for (const x of sig) sum += x * x;
+      const fr = steady(run(sig));
+      expect(fr.length).toBeGreaterThan(30);
+      expect(fr.every((f) => Math.abs(centsErr(f.freq!, S.hz(57))) < 15)).toBe(true);
+      expect(Math.sqrt(sum / sig.length)).toBeLessThan(0.03);
+    }
+  });
+
   test('mains hum alone is not mistaken for a played note once it is below voice level', () => {
     const fr = run(S.hum(3, 0.004));
     expect(fr.filter((f) => f.freq !== null).length).toBe(0);

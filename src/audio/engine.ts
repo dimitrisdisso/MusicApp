@@ -4,7 +4,7 @@
  * (Oboe on Android, AVAudioEngine on iOS) delivering small PCM buffers straight into the shared MicPipeline.
  * Output and input run concurrently, so a backing track can play while a take is recorded.
  */
-import { AudioContext, AudioRecorder, AudioManager } from 'react-native-audio-api';
+import { AudioContext, AudioRecorder, AudioManager, decodeAudioData } from 'react-native-audio-api';
 import type { Engine, MicHandle, MicStatus } from './types';
 import type { MicPipeline } from '@/dsp/pipeline';
 import { BaseEngine } from './baseEngine';
@@ -14,6 +14,10 @@ class NativeEngine extends BaseEngine {
 
   protected createContext() {
     return new AudioContext({ sampleRate: 44100, latencyHint: 'interactive' });
+  }
+
+  protected decodeAsset(asset: number, sampleRate: number) {
+    return decodeAudioData(asset, sampleRate);
   }
 
   protected async configureSession() {

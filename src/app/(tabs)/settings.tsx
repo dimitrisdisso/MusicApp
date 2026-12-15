@@ -90,12 +90,15 @@ export default function Settings() {
       </Section>
 
       <Section title="Privacy">
-        <Txt v="body">Everything lives on this device: progress, plans, songbook. The microphone is analysed in real time and never recorded or uploaded. There are no accounts and no network calls.</Txt>
+        <Txt v="body">Everything lives on this device: progress, plans, songbook. The microphone is analysed in real time on the device. Audio is saved only if you record a take in the studio, and it stays on this device. Nothing is uploaded. There are no accounts and no network calls.</Txt>
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
           <Btn label="Export my data" kind="secondary" style={{ flex: 1 }} onPress={exportData} testID="export" />
           {!confirm ? <Btn label="Erase everything" kind="secondary" style={{ flex: 1 }} onPress={() => setConfirm(true)} testID="erase" /> : <Btn label="Tap to confirm erase" kind="accent" color={C.bad} style={{ flex: 1 }} onPress={async () => { await app.eraseAll(); setConfirm(false); setNote('All local data erased.'); }} testID="erase-confirm" />}
         </View>
         {note ? <Txt v="small" color={C.good} style={{ marginTop: 10 }}>{note}</Txt> : null}
+      </Section>
+      <Section title="Credits">
+        <Txt v="body">Piano and nylon-guitar sounds: FluidR3_GM soundfont by Frank Wen, converted to samples by the midi-js-soundfonts project (Benjamin Gleitzman). Licensed under Creative Commons Attribution 3.0 (creativecommons.org/licenses/by/3.0/). Samples were trimmed to selected notes. Fonts: Inter, Instrument Serif and JetBrains Mono (SIL Open Font License 1.1). Built with Expo, React Native and react-native-audio-api (MIT).</Txt>
       </Section>
       <Txt v="label" style={{ marginTop: 30, textAlign: 'center' }}>Etude 0.1.0 · foundation build</Txt>
     </Screen>
