@@ -5,6 +5,7 @@ import { Txt } from '@/ui/Txt';
 import { Glyph } from '@/ui/Glyph';
 import { C, DISC_COLOR, R } from '@/ui/theme';
 import { useApp } from '@/state/app';
+import { IntervalPicker } from '@/ui/IntervalPicker';
 import { DISCIPLINES, DISCIPLINE_INFO } from '@/exercises/types';
 import { midiName, INTERVALS } from '@/music/theory';
 
@@ -69,19 +70,7 @@ export default function Settings() {
       </Section>
 
       <Section title="Ear training intervals">
-        <Txt v="small" style={{ marginBottom: 10 }}>Choose which intervals the interval exercises use. At least two must stay on.</Txt>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {INTERVALS.filter((i) => i.semis > 0).map((i) => {
-            const on = (s.intervals ?? INTERVALS.filter((x) => x.semis > 0).map((x) => x.semis)).includes(i.semis);
-            const cur = s.intervals ?? INTERVALS.filter((x) => x.semis > 0).map((x) => x.semis);
-            return <Chip key={i.semis} label={`${i.name}`} color={C.text} filled={on} testID={`iv-${i.semis}`}
-              onPress={() => { const next = on ? cur.filter((x) => x !== i.semis) : [...cur, i.semis]; if (next.length >= 2) app.updateSettings({ intervals: next }); }} />;
-          })}
-        </View>
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-          <Btn label="All" kind="secondary" style={{ flex: 1 }} testID="iv-all" onPress={() => app.updateSettings({ intervals: INTERVALS.filter((x) => x.semis > 0).map((x) => x.semis) })} />
-          <Btn label="Thirds, 4th, 5th" kind="secondary" style={{ flex: 1 }} testID="iv-basic" onPress={() => app.updateSettings({ intervals: [3, 4, 5, 7] })} />
-        </View>
+        <IntervalPicker />
       </Section>
 
       <Section title="Environment">

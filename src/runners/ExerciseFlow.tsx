@@ -7,6 +7,7 @@ import { ScoreRing } from '@/ui/viz';
 import { Glyph } from '@/ui/Glyph';
 import { C, DISC_COLOR, scoreColor, scoreWord } from '@/ui/theme';
 import { getEngine } from '@/audio/engine';
+import { IntervalPicker } from '@/ui/IntervalPicker';
 import { buildSession, trimSession, getExercise } from '@/exercises/library';
 import { LEVEL_NAMES, ExerciseDef, Session } from '@/exercises/types';
 import { useApp } from '@/state/app';
@@ -46,7 +47,7 @@ export function ExerciseFlow({ ex, source, trim, embedded, onComplete, onMicDeni
   const session: Session = useMemo(() => {
     const s = buildSession(ex, seed, app.buildCtx);
     return trim ? trimSession(s, trim) : s;
-  }, [ex, seed, trim]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ex, seed, trim, JSON.stringify(app.settings.intervals)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     app.repo?.attempts({ exerciseId: ex.id }).then((a) => setPrevBest(a.length ? Math.max(...a.map((x) => x.score)) : null));
@@ -105,6 +106,12 @@ export function ExerciseFlow({ ex, source, trim, embedded, onComplete, onMicDeni
             {ex.discipline === 'ear' && <Chip label="Headphones help" />}
             {prevBest !== null && <Chip label={`Best ${prevBest}`} color={scoreColor(prevBest)} />}
           </View>
+          {ex.id.startsWith('ea-int') && (
+            <View style={{ marginTop: 22 }} testID="interval-picker">
+              <Txt v="label" style={{ marginBottom: 10 }}>Intervals in this exercise</Txt>
+              <IntervalPicker color={color} />
+            </View>
+          )}
           {blocked && (
             <View style={{ marginTop: 18, padding: 14, borderRadius: 10, backgroundColor: C.surface, borderLeftWidth: 3, borderLeftColor: C.warn }} testID="blocked">
               <Txt v="h2" color={C.warn}>Can’t use the microphone</Txt>

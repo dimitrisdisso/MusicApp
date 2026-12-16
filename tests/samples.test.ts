@@ -38,7 +38,7 @@ describe('sampled voices', () => {
 describe('ear training interval choice', () => {
   const level = INTERVALS.filter((i) => [2, 4, 5, 7, 12].includes(i.semis));
   test('no choice keeps the level set', () => expect(chosenIntervals(level, undefined)).toBe(level));
-  test('choice narrows the level set', () => expect(chosenIntervals(level, [4, 5, 7, 3]).map((i) => i.semis).sort()).toEqual([4, 5, 7]));
+  test('chosen intervals replace the level set, even ones the level would not include', () => expect(chosenIntervals(level, [4, 5, 7, 3]).map((i) => i.semis).sort()).toEqual([3, 4, 5, 7]));
   test('choice with little overlap uses the chosen intervals', () => expect(chosenIntervals(level, [3, 6]).map((i) => i.semis).sort()).toEqual([3, 6]));
   test('exercises only ask the chosen intervals', () => {
     const ex = getExercise('ea-int-3')!;

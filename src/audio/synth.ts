@@ -80,7 +80,11 @@ export function scheduleEvents(ctx: any, dest: any, events: AudioEvent[], when: 
     src.playbackRate.setValueAtTime(s.rate, at);
     // glide: bend the sample's pitch from the start note to the end note
     if (ev.toMidi !== undefined) src.playbackRate.exponentialRampToValueAtTime(Math.pow(2, (ev.toMidi - s.midi) / 12), at + ev.dur);
-    const hold = Math.max(0.12, L.sustained ? Math.min(ev.dur, 2.9) : ev.dur);
+    // sustained voices (organ, strings, choir) loop the steady middle of the sample when a note outlasts it
+    const len: number = s.buf.duration ?? 0;
+    const loops = !!L.sustained && len > 0.8 && ev.dur > len - 0.25;
+    if (loops) { src.loop = true; src.loopStart = len * 0.35; src.loopEnd = len * 0.9; }
+    const hold = Math.max(0.12, L.sustained && !loops ? Math.min(ev.dur, len || 2.9) : ev.dur);
     const a = L.sustained ? 0.03 : 0.003;
     g.gain.setValueAtTime(0.0001, at);
     g.gain.linearRampToValueAtTime(peak * L.gain, at + a);

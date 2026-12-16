@@ -7,11 +7,11 @@ import type { AudioEvent } from '@/audio/types';
 const DEG_LABEL = ['1', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7'];
 const MAJOR_DEG_SEMIS = [0, 2, 4, 5, 7, 9, 11];
 
-/** The level's interval set, narrowed to what the learner chose (never fewer than two). */
+/** The learner's chosen intervals (two or more) replace the level's default set; otherwise the level set is used. */
 export function chosenIntervals(levelSet: typeof INTERVALS, chosen?: number[]): typeof INTERVALS {
   if (!chosen || chosen.length < 2) return levelSet;
-  const both = levelSet.filter((i) => chosen.includes(i.semis));
-  return both.length >= 2 ? both : INTERVALS.filter((i) => chosen.includes(i.semis));
+  const picked = INTERVALS.filter((i) => i.semis > 0 && chosen.includes(i.semis));
+  return picked.length >= 2 ? picked : levelSet;
 }
 
 function intervalQuestions(r: any, set: typeof INTERVALS, mode: 'asc' | 'mixed' | 'all', n = 10): QuizQuestion[] {
